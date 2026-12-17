@@ -40,12 +40,11 @@ const mmss = (ms) => {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 };
 
-// Shorts 頁同時存在多個預載的 <video>，固定選擇器會挑到暫停中的鄰居。
-// readyState > 2 排除卡緩衝的情況，不然轉圈圈也會被算成在看。
+// 只檢查目前 Shorts 播放器的影片，避免頁面上其他預載影片或預覽影片
+// 還在播放時，讓已暫停的 Short 繼續計時。readyState > 2 排除卡緩衝的情況。
 function playingVideo() {
-  return [...document.querySelectorAll('video')].find(
-    (v) => !v.paused && !v.ended && v.readyState > 2
-  );
+  const video = document.querySelector('#shorts-player video');
+  return video && !video.paused && !video.ended && video.readyState > 2 ? video : null;
 }
 
 function persist(next) {
